@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.next-customer/
+.next-admin/
+public/uploads/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo

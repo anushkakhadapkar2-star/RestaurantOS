@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E52D2D" />
+      <stop offset="100%" stop-color="#B91C1C" />
+    </linearGradient>
+    <linearGradient id="gold1" x1="18" y1="8" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE169" />
+      <stop offset="100%" stop-color="#FFBC0D" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg1)" />
+  <path
+    d="M21 22C17.8 22 15.5 19.8 15.5 16.8C15.5 13.9 17.8 11.8 20.6 11.8C21.8 11.8 22.9 12.2 23.8 12.8C25.3 10.4 28.4 9 32 9C35.6 9 38.7 10.4 40.2 12.8C41.1 12.2 42.2 11.8 43.4 11.8C46.2 11.8 48.5 13.9 48.5 16.8C48.5 19.8 46.2 22 43 22H21Z"
+    fill="url(#gold1)"
+  />
+  <rect x="23" y="23.5" width="18" height="3" rx="1.5" fill="url(#gold1)" />
+  <text
+    x="32"
+    y="49.5"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="23"
+    font-weight="800"
+    letter-spacing="-0.5"
+    fill="#FFFFFF"
+  >AK</text>
+</svg>
