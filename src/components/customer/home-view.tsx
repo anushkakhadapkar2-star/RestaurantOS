@@ -27,6 +27,7 @@ import {
   matchesDietaryFilter,
 } from "./dietary-toggle-filter";
 import { DishCard } from "./dish-card";
+import { HeroFoodRain } from "./hero-food-rain";
 
 const MODE_LABELS: Record<FulfillmentMode, string> = {
   delivery: "Delivery",
@@ -107,8 +108,9 @@ export function HomeView({ storefront }: { storefront: PublicStorefrontDTO }) {
   return (
     <div className="space-y-12 pb-8">
       {/* Full-Width Commercial Hero Banner */}
-      <section className="w-full bg-[#141416] text-white">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-14">
+      <section className="relative w-full overflow-hidden bg-[#141416] text-white">
+        <HeroFoodRain />
+        <div className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-14">
           <div className="space-y-5 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
@@ -135,28 +137,28 @@ export function HomeView({ storefront }: { storefront: PublicStorefrontDTO }) {
               Charcoal-kissed tandoor, slow-simmered curries &amp; royal dum biryani.
             </h1>
 
-            <p className="max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base">
+            <p className="animate-hero-up max-w-2xl text-sm leading-relaxed text-gray-300 sm:text-base [animation-delay:70ms]">
               {restaurant.description ??
                 "Prepared fresh to order in our Indiranagar kitchen. Order online for hot doorstep delivery, express takeaway pickup, or table dining."}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="animate-hero-up flex flex-wrap items-center gap-3 pt-1 [animation-delay:140ms]">
               <Link
                 href={menuHref}
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#d92323] px-6 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#b91c1c]"
+                className="group pressable inline-flex h-12 items-center gap-2 rounded-xl bg-[#d92323] px-6 text-sm font-bold text-white shadow-lg shadow-red-950/30 hover:bg-[#b91c1c] hover:shadow-[0_10px_28px_-6px_rgba(217,35,35,0.6)]"
               >
                 Explore Full Menu
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <a
                 href="#bestsellers"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+                className="pressable inline-flex h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/15"
               >
                 Order Bestsellers
               </a>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5 sm:max-w-lg">
+            <div className="animate-hero-up grid grid-cols-3 gap-4 border-t border-white/10 pt-5 sm:max-w-lg [animation-delay:210ms]">
               <div>
                 <p className="text-lg font-extrabold text-white">
                   ~{settings.estimatedPrepMinutes} min
@@ -186,17 +188,22 @@ export function HomeView({ storefront }: { storefront: PublicStorefrontDTO }) {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl lg:aspect-[5/4]">
+          <div className="animate-hero-image lg:col-span-5 [animation-delay:120ms]">
+            <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl lg:aspect-[5/4]">
               <DishImage
                 src="/images/hero-feast.jpg"
                 alt="Ashish Kitchen Indian Feast"
                 priority
                 sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl bg-black/65 px-4 py-3 backdrop-blur-md">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center gap-10">
+                <span className="animate-steam h-16 w-8 rounded-full bg-white/30 blur-xl" style={{ "--steam-drift": "-10px", animationDelay: "0s" } as React.CSSProperties} />
+                <span className="animate-steam h-20 w-10 rounded-full bg-amber-100/25 blur-xl" style={{ "--steam-drift": "12px", animationDelay: "1.2s" } as React.CSSProperties} />
+                <span className="animate-steam h-14 w-7 rounded-full bg-white/25 blur-xl" style={{ "--steam-drift": "-6px", animationDelay: "2.3s" } as React.CSSProperties} />
+              </div>
+              <div className="animate-float-subtle absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/15 bg-black/65 px-4 py-3 backdrop-blur-md">
                 <div>
                   <p className="text-xs font-bold text-white">
                     {restaurant.name} · {restaurant.city ?? "Bengaluru"}

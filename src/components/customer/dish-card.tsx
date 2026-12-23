@@ -35,9 +35,9 @@ export function DishCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border bg-white transition-[transform,box-shadow,border-color] duration-200",
+        "group flex flex-col overflow-hidden rounded-2xl border bg-white transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         dish.inStock
-          ? "border-gray-200 hover:-translate-y-0.5 hover:shadow-lg"
+          ? "border-gray-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_14px_30px_-12px_rgba(17,24,39,0.16)]"
           : "border-gray-200/80 opacity-85"
       )}
     >
@@ -50,10 +50,11 @@ export function DishCard({
           alt={dish.name}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className={cn(
-            "object-cover transition-transform duration-300",
-            dish.inStock ? "group-hover:scale-[1.04]" : "grayscale"
+            "object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            dish.inStock ? "group-hover:scale-[1.06]" : "grayscale"
           )}
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           {dish.isFeatured && dish.inStock && (
@@ -146,12 +147,12 @@ export function DishCard({
             <button
               type="button"
               onClick={() => addDish(dish)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d92323] bg-white px-4 text-xs font-bold text-[#d92323] transition-[background-color,color,transform] active:scale-[0.97] hover:bg-[#d92323] hover:text-white cursor-pointer"
+              className="pressable inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d92323] bg-white px-4 text-xs font-bold text-[#d92323] hover:bg-[#d92323] hover:text-white cursor-pointer"
             >
               ADD <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : (
-            <div className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#d92323] px-1.5 text-white shadow-xs">
+            <div className="animate-fade-in inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#d92323] px-1.5 text-white shadow-xs">
               <button
                 type="button"
                 onClick={() => decrementDish(dish.id)}

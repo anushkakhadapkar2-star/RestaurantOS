@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Edit3, FolderPlus, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { Edit3, FolderPlus, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { DishImage } from "@/components/ui/dish-image";
@@ -77,6 +77,50 @@ export function AdminDishesView({
   const [catBusyId, setCatBusyId] = React.useState<string | null>(null);
   const [deletingDishId, setDeletingDishId] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  const [aiWriting, setAiWriting] = React.useState(false);
+
+  const handleAiWriteDescription = async () => {
+    const trimmedName = form.name.trim();
+    if (trimmedName.length < 2) {
+      toast({
+        title: "Enter dish name first",
+        description: "Type at least 2 characters so AI can write a matching description.",
+        tone: "error",
+      });
+      return;
+    }
+    setAiWriting(true);
+    try {
+      const cat = categories.find((c) => c.id === form.categoryId);
+      const res = await fetch("/api/v1/admin/ai/dish-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          categoryName: cat?.name,
+          isVeg: form.isVeg,
+          spiceLevel: form.spiceLevel,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast({
+          title: "AI description unavailable",
+          description: data.error || "Could not generate description.",
+          tone: "error",
+        });
+        return;
+      }
+      if (data.description) {
+        setForm((prev) => ({ ...prev, description: data.description }));
+        toast({ title: "AI description added", tone: "success" });
+      }
+    } catch {
+      toast({ title: "Network error while generating description", tone: "error" });
+    } finally {
+      setAiWriting(false);
+    }
+  };
   const [uploading, setUploading] = React.useState(false);
 
   const [form, setForm] = React.useState<DishFormState>({
@@ -715,7 +759,18 @@ export function AdminDishesView({
               </div>
 
               <div>
-                <label className="mb-1 block font-bold text-gray-700">Description</label>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className="block font-bold text-gray-700">Description</label>
+                  <button
+                    type="button"
+                    disabled={aiWriting}
+                    onClick={handleAiWriteDescription}
+                    className="pressable inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    {aiWriting ? "Writing..." : "AI Write"}
+                  </button>
+                </div>
                 <textarea
                   rows={2}
                   value={form.description}

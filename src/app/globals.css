@@ -147,6 +147,125 @@
   transform: translateY(-2px);
 }
 
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-up {
+  animation: hero-up 480ms var(--ease-out-expo) both;
+}
+
+@keyframes hero-image-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-hero-image {
+  animation: hero-image-in 600ms var(--ease-out-expo) both;
+}
+
+@keyframes float-subtle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-subtle {
+  animation: float-subtle 5.5s ease-in-out infinite;
+}
+
+@keyframes food-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -64px, 0) rotate(var(--rot-start, -12deg));
+  }
+  10% {
+    opacity: var(--item-opacity, 0.34);
+  }
+  85% {
+    opacity: var(--item-opacity, 0.34);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 18px), 620px, 0) rotate(var(--rot-end, 28deg));
+  }
+}
+
+.hero-food-item {
+  position: absolute;
+  top: -56px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: food-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-food-item,
+  .animate-steam {
+    display: none;
+  }
+  .animate-cart-pop {
+    animation: none !important;
+  }
+}
+
+@keyframes cart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-cart-pop {
+  animation: cart-pop 320ms var(--ease-out-expo) both;
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scaleX(0.9);
+  }
+  35% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--steam-drift, 10px), -54px, 0) scaleX(1.25);
+  }
+}
+
+.animate-steam {
+  animation: steam-rise 3.8s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

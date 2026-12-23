@@ -68,6 +68,10 @@ export const envSchema = z
     GOOGLE_CLIENT_SECRET: optionalNonEmptyString,
     FACEBOOK_CLIENT_ID: optionalNonEmptyString,
     FACEBOOK_CLIENT_SECRET: optionalNonEmptyString,
+
+    // Official Google Gemini API (optional free/paid tier via Google AI Studio)
+    GEMINI_API_KEY: optionalNonEmptyString,
+    GEMINI_MODEL: optionalNonEmptyString,
   })
   .superRefine((val, ctx) => {
     if (val.TENANT_MODE === "multi" && !val.APP_BASE_DOMAIN) {

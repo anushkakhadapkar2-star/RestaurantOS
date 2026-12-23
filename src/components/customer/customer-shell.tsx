@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { DishImage } from "@/components/ui/dish-image";
+import { AiMenuAssistant } from "@/components/customer/ai-menu-assistant";
 import { cn } from "@/lib/utils";
 import type { PublicStorefrontDTO } from "@/modules/catalog/service";
 import { formatMoney } from "@/modules/tenancy/currency";
@@ -314,10 +315,14 @@ function CustomerHeader({
           </Link>
 
           <button
+            key={totalCount > 0 ? `cart-${totalCount}` : "cart-empty"}
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label={`Open cart (${totalCount} items)`}
-            className="pressable inline-flex h-10 items-center gap-2 rounded-full bg-[#d92323] px-4 text-xs font-bold text-white shadow-xs hover:bg-[#b91c1c] cursor-pointer"
+            className={cn(
+              "pressable inline-flex h-10 items-center gap-2 rounded-full bg-[#d92323] px-4 text-xs font-bold text-white shadow-xs hover:bg-[#b91c1c] cursor-pointer",
+              totalCount > 0 && "animate-cart-pop"
+            )}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span className="tabular-nums">
@@ -594,6 +599,7 @@ export function CustomerShell({
             </div>
           </div>
         </footer>
+        <AiMenuAssistant restaurantName={restaurant.name} />
       </div>
     </CartProvider>
   );
