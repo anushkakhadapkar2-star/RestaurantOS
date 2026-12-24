@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Search, ShoppingBag, SlidersHorizontal, Truck, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicDishDTO, PublicStorefrontDTO } from "@/modules/catalog/service";
-import { useCart } from "./cart-provider";
+import {
+  FULFILLMENT_MENU_META,
+  filterCategoriesByDishes,
+  filterDishesByMode,
+} from "@/lib/fulfillment-menu";
+import { useCart, type FulfillmentMode } from "./cart-provider";
 import { CustomizeDishModal } from "./customize-dish-modal";
 import {
   DietaryToggleFilter,
@@ -23,15 +28,19 @@ function MenuViewInner({
   initialQuery,
   initialSort,
   initialDiet,
+  initialMode,
 }: {
   storefront: PublicStorefrontDTO;
   initialCategory: string;
   initialQuery: string;
   initialSort: SortMode;
   initialDiet: DietaryFilter | null;
+  initialMode: FulfillmentMode | null;
 }) {
-  const { restaurant, categories, dishes } = storefront;
-  const { dietaryFilter, setDietaryFilter } = useCart();
+  const router = useRouter();
+  const { restaurant, settings, categories, dishes } = storefront;
+  const { mode, setMode, dietaryFilter, setDietaryFilter } = useCart();
+  const modeMeta = FULFILLMENT_MENU_META[mode];
 
   React.useEffect(() => {
     if (initialDiet) {
@@ -39,15 +48,41 @@ function MenuViewInner({
     }
   }, [initialDiet, setDietaryFilter]);
 
+  React.useEffect(() => {
+    if (initialMode && settings.enabledOrderTypes.includes(initialMode)) {
+      setMode(initialMode);
+    }
+  }, [initialMode, settings.enabledOrderTypes, setMode]);
+
   const [selectedCategory, setSelectedCategory] = React.useState(initialCategory);
   const [searchQuery, setSearchQuery] = React.useState(initialQuery);
   const [onlyAvailable, setOnlyAvailable] = React.useState(true);
+  const [showAllModes, setShowAllModes] = React.useState(false);
   const [sortBy, setSortBy] = React.useState<SortMode>(initialSort);
   const [customizingDish, setCustomizingDish] = React.useState<PublicDishDTO | null>(null);
 
+  const modeDishes = React.useMemo(
+    () => (showAllModes ? dishes : filterDishesByMode(dishes, mode)),
+    [dishes, mode, showAllModes]
+  );
+
+  const visibleCategories = React.useMemo(
+    () => (showAllModes ? categories : filterCategoriesByDishes(categories, modeDishes)),
+    [categories, modeDishes, showAllModes]
+  );
+
+  React.useEffect(() => {
+    if (
+      selectedCategory !== "all" &&
+      !visibleCategories.some((c) => c.slug === selectedCategory)
+    ) {
+      setSelectedCategory("all");
+    }
+  }, [selectedCategory, visibleCategories]);
+
   const preDietDishes = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return dishes.filter((d) => {
+    return modeDishes.filter((d) => {
       if (selectedCategory !== "all" && d.categorySlug !== selectedCategory) return false;
       if (onlyAvailable && !d.inStock) return false;
       if (!q) return true;
@@ -57,7 +92,7 @@ function MenuViewInner({
         (d.description?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [dishes, selectedCategory, onlyAvailable, searchQuery]);
+  }, [modeDishes, selectedCategory, onlyAvailable, searchQuery]);
 
   const { vegCount, nonVegCount } = React.useMemo(() => {
     let veg = 0;
@@ -85,14 +120,25 @@ function MenuViewInner({
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <div className="flex flex-col gap-4 border-b border-gray-200 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#d92323]">
-            {restaurant.name} Menu
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900">
-            Browse All Dishes
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#d92323]">
+              {restaurant.name} · {modeMeta.badge}
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAllModes((v) => !v)}
+              className="pressable rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-gray-600 hover:border-[#d92323]/40 hover:text-[#d92323] cursor-pointer"
+            >
+              {showAllModes ? `Filter for ${modeMeta.title}` : "Show all dishes"}
+            </button>
+          </div>
+          <h1 key={showAllModes ? "all" : mode} className="animate-fade-in mt-1 text-3xl font-extrabold tracking-tight text-gray-900">
+            {showAllModes ? "All Dishes" : modeMeta.title}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Live kitchen inventory · Only available dishes can be ordered.
+            {showAllModes
+              ? "Viewing full catalog across Dine-in, Takeaway, and Delivery."
+              : modeMeta.subtitle}
           </p>
         </div>
 
@@ -135,6 +181,64 @@ function MenuViewInner({
         </div>
       </div>
 
+      {/* Order Mode Switcher Tabs */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {settings.enabledOrderTypes.map((m) => {
+          const meta = FULFILLMENT_MENU_META[m];
+          const count = filterDishesByMode(dishes, m).length;
+          const active = mode === m && !showAllModes;
+          const Icon =
+            m === "dine_in" ? UtensilsCrossed : m === "takeaway" ? ShoppingBag : Truck;
+          return (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setShowAllModes(false);
+                setMode(m);
+                router.replace(`/menu?mode=${m}`, { scroll: false });
+              }}
+              className={cn(
+                "pressable flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left cursor-pointer",
+                active
+                  ? "border-[#d92323] bg-[#d92323] text-white shadow-md shadow-red-900/15"
+                  : "border-gray-200 bg-white text-gray-800 hover:border-[#d92323]/40 hover:bg-rose-50/40"
+              )}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                    active ? "bg-white/20 text-white" : "bg-gray-100 text-[#d92323]"
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-extrabold">{meta.title}</p>
+                  <p
+                    className={cn(
+                      "truncate text-[11px]",
+                      active ? "text-red-100" : "text-gray-500"
+                    )}
+                  >
+                    {meta.badge}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums",
+                  active ? "bg-white text-[#d92323]" : "bg-gray-100 text-gray-700"
+                )}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Category & Dietary Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -148,9 +252,9 @@ function MenuViewInner({
                 : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
             )}
           >
-            All Categories ({dishes.length})
+            All Categories ({modeDishes.length})
           </button>
-          {categories.map((cat) => (
+          {visibleCategories.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -212,7 +316,10 @@ function MenuViewInner({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div
+          key={showAllModes ? "grid-all" : `grid-${mode}`}
+          className="animate-fade-in grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
           {filteredDishes.map((dish) => (
             <DishCard
               key={dish.id}
@@ -241,6 +348,11 @@ export function MenuView({ storefront }: { storefront: PublicStorefrontDTO }) {
   const rawDiet = searchParams.get("diet");
   const initialDiet: DietaryFilter | null =
     rawDiet === "veg" || rawDiet === "non_veg" || rawDiet === "all" ? rawDiet : null;
+  const rawMode = searchParams.get("mode");
+  const initialMode: FulfillmentMode | null =
+    rawMode === "dine_in" || rawMode === "takeaway" || rawMode === "delivery"
+      ? rawMode
+      : null;
   return (
     <MenuViewInner
       key={key}
@@ -249,6 +361,7 @@ export function MenuView({ storefront }: { storefront: PublicStorefrontDTO }) {
       initialQuery={searchParams.get("q") ?? ""}
       initialSort={(searchParams.get("sort") as SortMode) ?? "featured"}
       initialDiet={initialDiet}
+      initialMode={initialMode}
     />
   );
 }

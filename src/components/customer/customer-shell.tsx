@@ -89,6 +89,7 @@ function CustomerHeader({
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
+    { href: "/reserve", label: "Reserve" },
     { href: "/orders", label: "Track Order" },
   ];
 
@@ -291,7 +292,10 @@ function CustomerHeader({
               <button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                onClick={() => {
+                  setMode(m);
+                  router.push(`/menu?mode=${m}`);
+                }}
                 className={cn(
                   "pressable rounded-full px-3 py-1 text-xs font-semibold cursor-pointer",
                   mode === m
